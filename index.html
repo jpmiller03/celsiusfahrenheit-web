@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CelsiusFahrenheit — See both temperatures at once. Stop converting in your head.</title>
+<meta name="description" content="An iOS widget that shows Celsius and Fahrenheit side by side, all day, on your home screen. Built for expats, travelers, and anyone who's tired of doing the math. Free, no accounts, no tracking.">
+<meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fafaf7" media="(prefers-color-scheme: light)">
+<link rel="canonical" href="https://celsiusfahrenheit.app/">
+<link rel="icon" type="image/png" href="/icon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://celsiusfahrenheit.app/">
+<meta property="og:title" content="CelsiusFahrenheit — See both temperatures at once">
+<meta property="og:description" content="An iOS widget that shows Celsius and Fahrenheit side by side, all day. Built for expats, travelers, and anyone tired of doing the math.">
+<meta property="og:image" content="https://celsiusfahrenheit.app/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CelsiusFahrenheit — See both temperatures at once">
+<meta name="twitter:description" content="An iOS widget that shows Celsius and Fahrenheit side by side. Built for expats and travelers.">
+<meta name="twitter:image" content="https://celsiusfahrenheit.app/og.png">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "MobileApplication",
+  "name": "CelsiusFahrenheit",
+  "operatingSystem": "iOS",
+  "applicationCategory": "UtilitiesApplication",
+  "url": "https://celsiusfahrenheit.app/",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "publisher": { "@type": "Organization", "name": "RealPazzo" }
+}
+</script>
+
+<style>
+  :root {
+    --bg: #fafaf7;
+    --surface: #ffffff;
+    --surface-2: #f3f1ec;
+    --text: #1a1a1a;
+    --muted: #666;
+    --border: #e6e2da;
+    --accent: #c8553d;
+    --accent-2: #2d5d7b;
+    --shadow: 0 1px 2px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.06);
+    --radius: 14px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-serif: "Iowan Old Style", "Apple Garamond", Baskerville, "Source Serif Pro", Georgia, serif;
+    --max: 720px;
+  }
+  [data-theme="dark"] {
+    --bg: #0b0b0c;
+    --surface: #131316;
+    --surface-2: #1c1c20;
+    --text: #f3f3f0;
+    --muted: #9a9a98;
+    --border: #2a2a2f;
+    --accent: #e87158;
+    --accent-2: #6fa5c8;
+    --shadow: 0 1px 2px rgba(0,0,0,0.4), 0 8px 24px rgba(0,0,0,0.4);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0b0b0c;
+      --surface: #131316;
+      --surface-2: #1c1c20;
+      --text: #f3f3f0;
+      --muted: #9a9a98;
+      --border: #2a2a2f;
+      --accent: #e87158;
+      --accent-2: #6fa5c8;
+      --shadow: 0 1px 2px rgba(0,0,0,0.4), 0 8px 24px rgba(0,0,0,0.4);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  a { color: var(--accent-2); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .wrap {
+    max-width: var(--max);
+    margin: 0 auto;
+    padding: 1.25rem 1.25rem 4rem;
+  }
+
+  header.site {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem 0 1.5rem;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--text);
+  }
+  .brand img {
+    width: 32px;
+    height: 32px;
+    border-radius: 7px;
+    display: block;
+  }
+  .theme-toggle {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 999px;
+    padding: 0.35rem 0.85rem;
+    font: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+  .theme-toggle:hover { color: var(--text); }
+
+  /* Hero */
+  .hero h1 {
+    font-family: var(--font-serif);
+    font-size: clamp(2rem, 6vw, 2.8rem);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    margin: 0.5rem 0 0.75rem;
+    font-weight: 600;
+  }
+  .hero .lede {
+    font-size: 1.1rem;
+    color: var(--muted);
+    margin: 0 0 1.75rem;
+    max-width: 36ch;
+  }
+
+  /* Converter */
+  .converter {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    box-shadow: var(--shadow);
+    margin: 0 0 1rem;
+  }
+  .converter-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: stretch;
+    gap: 0.75rem;
+  }
+  .conv-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .conv-field label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .conv-field input {
+    font: inherit;
+    font-family: var(--font-serif);
+    font-size: 2rem;
+    font-weight: 500;
+    width: 100%;
+    background: var(--surface-2);
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 0.6rem 0.75rem;
+    color: var(--text);
+    -moz-appearance: textfield;
+  }
+  .conv-field input:focus {
+    outline: none;
+    border-color: var(--accent-2);
+    background: var(--surface);
+  }
+  .conv-field input::-webkit-outer-spin-button,
+  .conv-field input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  .conv-arrows {
+    align-self: center;
+    color: var(--muted);
+    font-size: 1.2rem;
+    user-select: none;
+  }
+  .conv-anchors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.85rem;
+  }
+  .conv-anchors button {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 999px;
+    padding: 0.3rem 0.7rem;
+    font: inherit;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .conv-anchors button:hover {
+    color: var(--text);
+    border-color: var(--text);
+  }
+
+  /* App Store CTA */
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    margin: 1.75rem 0 0;
+  }
+  .app-store-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: var(--text);
+    color: var(--bg);
+    padding: 0.75rem 1.1rem;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .app-store-btn:hover { text-decoration: none; opacity: 0.9; }
+  .app-store-btn svg { width: 20px; height: 20px; }
+  .cta-meta {
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  /* Section */
+  section { margin: 3.5rem 0 0; }
+  .section-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    font-weight: 600;
+    margin: 0 0 1rem;
+  }
+  h2 {
+    font-family: var(--font-serif);
+    font-size: 1.6rem;
+    line-height: 1.25;
+    font-weight: 600;
+    margin: 0 0 0.75rem;
+    letter-spacing: -0.005em;
+  }
+  h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 0 0 0.4rem;
+  }
+  p { margin: 0 0 1rem; color: var(--text); }
+  p.muted { color: var(--muted); }
+
+  /* Narrative */
+  .narrative p {
+    font-size: 1.05rem;
+    line-height: 1.65;
+    max-width: 60ch;
+  }
+  .narrative .pullquote {
+    font-family: var(--font-serif);
+    font-size: 1.4rem;
+    line-height: 1.35;
+    color: var(--text);
+    border-left: 3px solid var(--accent);
+    padding: 0.25rem 0 0.25rem 1rem;
+    margin: 1.5rem 0;
+    max-width: 50ch;
+  }
+
+  /* Widget demos */
+  .widgets {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.85rem;
+    margin: 1rem 0 0;
+  }
+  .widget-col { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
+  .widget-size-label {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin: 0;
+  }
+  .widget-demo {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 18px;
+    background: linear-gradient(155deg, #2d5d7b 0%, #1a3a52 100%);
+    color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 12px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .widget-demo-wide {
+    aspect-ratio: 2 / 1;
+    background: linear-gradient(155deg, #c8553d 0%, #8a3829 100%);
+  }
+  .widget-demo-circle {
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    background: #1a1a1a;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+  .wide-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.7rem;
+    opacity: 0.85;
+  }
+  .wide-unit-badge {
+    background: rgba(255,255,255,0.15);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
+  }
+  .wide-temps {
+    font-family: var(--font-serif);
+    font-size: 1.4rem;
+    font-weight: 500;
+    line-height: 1;
+  }
+  .square-loc {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.7rem;
+    opacity: 0.9;
+  }
+  .square-loc-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #fff;
+  }
+  .square-temps { display: flex; flex-direction: column; gap: 2px; }
+  .square-primary {
+    font-family: var(--font-serif);
+    font-size: 1.6rem;
+    font-weight: 500;
+    line-height: 1;
+  }
+  .square-secondary {
+    font-size: 0.75rem;
+    opacity: 0.85;
+  }
+  .circle-primary {
+    font-family: var(--font-serif);
+    font-size: 1.5rem;
+    font-weight: 500;
+    color: #fff;
+    line-height: 1;
+  }
+  .circle-secondary {
+    font-size: 0.65rem;
+    color: rgba(255,255,255,0.7);
+    margin-top: 2px;
+  }
+
+  /* Features */
+  .features {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem 1.5rem;
+  }
+  .features li { margin: 0; }
+  .feature-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin: 0 0 0.25rem;
+    color: var(--text);
+  }
+  .feature-desc {
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin: 0;
+    line-height: 1.55;
+  }
+
+  /* Audience */
+  .audience-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .audience-list li {
+    padding: 0.85rem 1rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 0.95rem;
+  }
+  .audience-list li strong { font-weight: 600; }
+
+  /* Final CTA */
+  .final-cta {
+    text-align: center;
+    margin: 4rem 0 0;
+    padding: 2.5rem 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .final-cta h2 { margin-bottom: 0.75rem; }
+  .final-cta p { color: var(--muted); margin-bottom: 1.5rem; }
+
+  /* Footer */
+  footer.site {
+    margin: 4rem 0 0;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  footer.site nav { display: flex; gap: 1.25rem; }
+  footer.site nav a { color: var(--muted); }
+  footer.site nav a:hover { color: var(--text); }
+
+  /* Responsive */
+  @media (max-width: 480px) {
+    .converter-row {
+      grid-template-columns: 1fr;
+      gap: 0.5rem;
+    }
+    .conv-arrows {
+      transform: rotate(90deg);
+      align-self: center;
+      margin: 0.25rem 0;
+    }
+    .conv-field input { font-size: 1.7rem; }
+    .features { grid-template-columns: 1fr; gap: 1rem; }
+    .widgets { grid-template-columns: 1fr; max-width: 280px; margin: 1rem auto 0; }
+    .widget-demo-wide { aspect-ratio: 2 / 1; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="site">
+    <div class="brand">
+      <img src="/icon.png" alt="" width="32" height="32" onerror="this.style.display='none'">
+      <span>CelsiusFahrenheit</span>
+    </div>
+    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle color theme">Dark</button>
+  </header>
+
+  <section class="hero">
+    <h1>You're still converting in your head. After all these years.</h1>
+    <p class="lede">CelsiusFahrenheit is an iOS widget that shows both temperatures side by side, all day, until the other one finally clicks.</p>
+
+    <div class="converter" aria-label="Temperature converter">
+      <div class="converter-row">
+        <div class="conv-field">
+          <label for="input-c">Celsius</label>
+          <input id="input-c" type="number" step="any" inputmode="decimal" value="22" aria-label="Celsius">
+        </div>
+        <div class="conv-arrows" aria-hidden="true">⇄</div>
+        <div class="conv-field">
+          <label for="input-f">Fahrenheit</label>
+          <input id="input-f" type="number" step="any" inputmode="decimal" value="71.6" aria-label="Fahrenheit">
+        </div>
+      </div>
+      <div class="conv-anchors" role="group" aria-label="Common temperatures">
+        <button data-c="0">Freezing · 0°C / 32°F</button>
+        <button data-c="20">Room · 20°C / 68°F</button>
+        <button data-c="37">Body · 37°C / 98.6°F</button>
+        <button data-c="100">Boiling · 100°C / 212°F</button>
+      </div>
+    </div>
+
+    <div class="cta-row">
+      <a href="https://apps.apple.com/us/app/celsiusfahrenheit/id6760893492" class="app-store-btn">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>
+        Download on the App Store
+      </a>
+      <span class="cta-meta">Free · No accounts · No tracking</span>
+    </div>
+  </section>
+
+  <section class="narrative">
+    <p class="section-label">The problem</p>
+    <h2>You don't need a converter. You need to stop converting.</h2>
+    <p>Maybe you moved from Boston to Berlin five years ago. Maybe you're a Brit in Brooklyn. Maybe you just keep traveling. Either way, you've used a converter app a thousand times — and you still can't <em>feel</em> what 14°C means without doing the arithmetic.</p>
+    <p>That's because looking up an answer is the opposite of learning. Every conversion you do is another small reason your brain doesn't bother building intuition for the other scale.</p>
+    <blockquote class="pullquote">The only way to learn the other scale is to see it next to a number you already understand. Constantly. Without trying.</blockquote>
+    <p>That's all this app does. It puts both numbers — Celsius and Fahrenheit — on your home screen and lock screen, so every time you check the weather, you see both. After a few weeks, you stop translating. After a few months, you forget which one was your "native" scale.</p>
+  </section>
+
+  <section>
+    <p class="section-label">The widget</p>
+    <h2>Three sizes. Both numbers. Always there.</h2>
+    <p class="muted">Pick the size that fits your home screen or lock screen. Each one shows both temperatures at a glance, with a city photo background that reflects where you actually are.</p>
+    <div class="widgets" aria-hidden="true">
+      <div class="widget-col">
+        <div class="widget-demo widget-demo-wide">
+          <div class="wide-top">
+            <span>↗ Fort Worth</span>
+            <span class="wide-unit-badge">CELSIUS</span>
+          </div>
+          <div class="wide-temps">54.3°F&nbsp;&nbsp;12.4°C</div>
+        </div>
+        <p class="widget-size-label">Medium</p>
+      </div>
+      <div class="widget-col">
+        <div class="widget-demo">
+          <div class="square-loc">
+            <div class="square-loc-dot"></div>
+            <span>Austin</span>
+          </div>
+          <div class="square-temps">
+            <div class="square-primary">14°C</div>
+            <div class="square-secondary">56°F</div>
+          </div>
+        </div>
+        <p class="widget-size-label">Small</p>
+      </div>
+      <div class="widget-col">
+        <div class="widget-demo widget-demo-circle">
+          <span class="circle-primary">14°</span>
+          <span class="circle-secondary">56°F</span>
+        </div>
+        <p class="widget-size-label">Lock screen</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <p class="section-label">Who it's for</p>
+    <h2>Built for people who've given up on conversion math.</h2>
+    <ul class="audience-list">
+      <li><strong>Americans abroad</strong> — You've lived in Europe for years. You still mentally convert before deciding what to wear.</li>
+      <li><strong>Europeans, Canadians, and Aussies in the US</strong> — "It's going to be 85 today" still means nothing until you do the math.</li>
+      <li><strong>Frequent travelers</strong> — Every trip means re-learning what the forecast actually means.</li>
+      <li><strong>Anyone teaching kids both scales</strong> — Or a partner. Or yourself.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="section-label">Features</p>
+    <h2>What's in it.</h2>
+    <ul class="features">
+      <li>
+        <p class="feature-title">Both units, always visible</p>
+        <p class="feature-desc">Celsius and Fahrenheit shown together — no tap, no toggle, no math.</p>
+      </li>
+      <li>
+        <p class="feature-title">Live city photos</p>
+        <p class="feature-desc">Unsplash imagery matched to your current location, updated automatically.</p>
+      </li>
+      <li>
+        <p class="feature-title">Three widget sizes</p>
+        <p class="feature-desc">Medium, small, and a lock screen complication.</p>
+      </li>
+      <li>
+        <p class="feature-title">Real-time weather</p>
+        <p class="feature-desc">Powered by Open-Meteo. Refreshes throughout the day.</p>
+      </li>
+      <li>
+        <p class="feature-title">No accounts. No ads.</p>
+        <p class="feature-desc">No sign-up, no tracking, no in-app purchases. Just the widget.</p>
+      </li>
+      <li>
+        <p class="feature-title">Privacy-respecting</p>
+        <p class="feature-desc">Location is used only to fetch weather. Nothing is stored on a server.</p>
+      </li>
+    </ul>
+  </section>
+
+  <section class="final-cta">
+    <h2>Get the widget. Stop converting.</h2>
+    <p>Free. iOS 17+. Takes thirty seconds to install.</p>
+    <a href="https://apps.apple.com/us/app/celsiusfahrenheit/id6760893492" class="app-store-btn">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>
+      Download on the App Store
+    </a>
+  </section>
+
+  <footer class="site">
+    <div>© 2026 RealPazzo</div>
+    <nav>
+      <a href="/privacy">Privacy</a>
+      <a href="mailto:support@realpazzo.com">Support</a>
+      <a href="https://apps.apple.com/us/app/celsiusfahrenheit/id6760893492">App Store</a>
+    </nav>
+  </footer>
+
+</div>
+
+<script>
+  // Theme toggle
+  (function () {
+    const KEY = 'cf-theme';
+    const root = document.documentElement;
+    const toggle = document.getElementById('theme-toggle');
+    const stored = localStorage.getItem(KEY);
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    let current = stored || (prefersDark ? 'dark' : 'light');
+    apply(current);
+    toggle.addEventListener('click', () => {
+      current = current === 'dark' ? 'light' : 'dark';
+      apply(current);
+      localStorage.setItem(KEY, current);
+    });
+    function apply(t) {
+      root.setAttribute('data-theme', t);
+      toggle.textContent = t === 'dark' ? 'Light' : 'Dark';
+    }
+  })();
+
+  // Converter
+  (function () {
+    const c = document.getElementById('input-c');
+    const f = document.getElementById('input-f');
+    const round = (n) => {
+      if (!Number.isFinite(n)) return '';
+      return Math.round(n * 10) / 10;
+    };
+    c.addEventListener('input', () => {
+      const v = parseFloat(c.value);
+      f.value = Number.isFinite(v) ? round(v * 9 / 5 + 32) : '';
+    });
+    f.addEventListener('input', () => {
+      const v = parseFloat(f.value);
+      c.value = Number.isFinite(v) ? round((v - 32) * 5 / 9) : '';
+    });
+    document.querySelectorAll('.conv-anchors button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const cv = parseFloat(btn.dataset.c);
+        c.value = cv;
+        f.value = round(cv * 9 / 5 + 32);
+        c.focus();
+      });
+    });
+  })();
+</script>
+</body>
+</html>

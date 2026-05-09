@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Not found — CelsiusFahrenheit</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="/icon.png">
+<style>
+  :root {
+    --bg: #fafaf7;
+    --text: #1a1a1a;
+    --muted: #666;
+    --accent-2: #2d5d7b;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-serif: "Iowan Old Style", "Apple Garamond", Baskerville, "Source Serif Pro", Georgia, serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0b0b0c; --text: #f3f3f0; --muted: #9a9a98; --accent-2: #6fa5c8; }
+  }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    text-align: center;
+  }
+  .panel { max-width: 420px; }
+  .big {
+    font-family: var(--font-serif);
+    font-size: clamp(4rem, 14vw, 6rem);
+    font-weight: 500;
+    line-height: 1;
+    margin: 0 0 1rem;
+    letter-spacing: -0.02em;
+  }
+  .big .unit { color: var(--muted); font-size: 0.4em; vertical-align: super; }
+  h1 {
+    font-family: var(--font-serif);
+    font-size: 1.4rem;
+    font-weight: 600;
+    margin: 0 0 0.5rem;
+  }
+  p { color: var(--muted); margin: 0 0 1.5rem; line-height: 1.6; }
+  a {
+    color: var(--accent-2);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="panel">
+  <p class="big">404<span class="unit">°</span></p>
+  <h1>This page is off the scale.</h1>
+  <p>That URL doesn't exist — but the app does, and it shows both temperatures at once.</p>
+  <a href="/">← Back to CelsiusFahrenheit</a>
+</div>
+</body>
+</html>

@@ -1,0 +1,4 @@
+# Cloudflare Pages redirects
+# Pretty URL for privacy page
+/privacy    /privacy.html    200
+/privacy/   /privacy.html    200
